@@ -44,5 +44,7 @@
  */
 export function startPolling(task: () => void, intervalMs: number): () => void {
   // ✏️ INSERT YOUR CODE HERE (Task 4)
-  throw new Error('TODO Task 4');
+  task();
+  const timer = setInterval(task, intervalMs);
+  return () => clearInterval(timer);
 }
