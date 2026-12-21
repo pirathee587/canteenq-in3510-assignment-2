@@ -50,5 +50,19 @@
  */
 export function readTimerEvent(block: string): string {
   // ✏️ INSERT YOUR CODE HERE (Task 6)
-  throw new Error('TODO Task 6');
+  let event = 'message';
+  const data: string[] = [];
+  for (const line of block.split(/\r?\n/)) {
+    const colon = line.indexOf(':');
+    if (colon < 0) continue;
+    const field = line.slice(0, colon);
+    const value = line.slice(colon + 1).replace(/^ /, '');
+    if (field === 'event') event = value;
+    if (field === 'data') data.push(value);
+  }
+  if (event === 'ready') return 'Ready';
+  const { secondsLeft } = JSON.parse(data.join('\n'));
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = secondsLeft % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
