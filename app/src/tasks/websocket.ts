@@ -60,5 +60,27 @@ export type ChatConnection = {
  */
 export function connectChat(url: string, onMessage: (message: ChatMessage) => void): ChatConnection {
   // ✏️ INSERT YOUR CODE HERE (Task 5)
-  throw new Error('TODO Task 5');
+  const socket = new WebSocket(url);
+  let closed = false;
+  const pending: string[] = [];
+  socket.onopen = () => {
+    if (!closed) pending.splice(0).forEach((message) => socket.send(message));
+  };
+  socket.onmessage = (event) => {
+    if (!closed) onMessage(JSON.parse(event.data));
+  };
+  return {
+    send: (text) => {
+      if (closed) return;
+      const message = JSON.stringify({ type: 'chat', text });
+      if (socket.readyState === WebSocket.CONNECTING) pending.push(message);
+      else if (socket.readyState === WebSocket.OPEN) socket.send(message);
+    },
+    close: () => {
+      if (closed) return;
+      closed = true;
+      pending.length = 0;
+      socket.close();
+    },
+  };
 }
