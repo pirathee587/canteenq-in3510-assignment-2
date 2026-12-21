@@ -47,5 +47,11 @@
  */
 export async function measureLatency(url: string, runs: number): Promise<number> {
   // ✏️ INSERT YOUR CODE HERE (Task 2)
-  throw new Error('TODO Task 2');
+  let total = 0;
+  for (let i = 0; i < runs; i++) {
+    const startedAt = Date.now();
+    await fetch(`${url}?t=${startedAt}`);
+    total += Date.now() - startedAt;
+  }
+  return Math.round(total / runs);
 }
